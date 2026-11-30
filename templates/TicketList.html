@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}
+New Starter Tickets
+{% endblock %}
+
+{% block content %}
+
+<h1>New Starter Tickets</h1>
+
+<div class="ticket-list">
+
+    </a>
+
+    {% for ticket in tickets %}
+
+        <a
+            href="{{ url_for('ticket', ticket_id=ticket.id) }}"
+            class="ticket-card">
+
+            <div class="ticket-heading">
+
+                <p>
+                    <strong>Ticket:</strong> #{{ ticket.id }}
+                </p>
+
+                <h2>{{ ticket.starter_full_name }}</h2>
+
+                <span class="ticket-status">
+                    {{ ticket.overall_status }}
+                </span>
+            </div>
+
+            <p><strong>Start date:</strong> {{ ticket.start_date }}</p>
+            <p><strong>Office:</strong> {{ ticket.office_location }}</p>
+        </a>
+
+    {% else %}
+
+        <p>No new-starter tickets have been created.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

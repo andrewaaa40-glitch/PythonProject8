@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    Update Ticket #{{ ticket.id }}
+{% endblock %}
+
+{% block content %}
+
+<h1>Update New Starter Ticket</h1>
+
+<form method="POST"
+      onsubmit="return confirm('Are you sure you want to save these changes?');">
+
+    <label for="starter_full_name">Starter Name:</label>
+    <input
+        type="text"
+        id="starter_full_name"
+        name="starter_full_name"
+        value="{{ ticket.starter_full_name }}"
+        required
+    >
+
+    <br><br>
+
+    <label for="job_title">Job Title:</label>
+    <input
+        type="text"
+        id="job_title"
+        name="job_title"
+        value="{{ ticket.job_title }}"
+        required
+    >
+
+    <br><br>
+
+    <label for="department">Department:</label>
+    <input
+        type="text"
+        id="department"
+        name="department"
+        value="{{ ticket.department }}"
+        required
+    >
+
+    <br><br>
+
+    <label for="start_date">Start Date:</label>
+    <input
+        type="date"
+        id="start_date"
+        name="start_date"
+        value="{{ ticket.start_date }}"
+        required
+    >
+
+    <br><br>
+
+        <p>
+        <label for="office_location">Office Location: </label>
+        <select id="office_location" name="office_location"  required>
+            <option value="">Select Office Location</option>
+            <option value="Ipswich">Ipswich</option>
+            <option value="Chelmsford">Chelmsford</option>
+            <option value="Sevenoaks">Sevenoaks</option>
+        </select>
+
+    </p>
+
+    <br><br>
+
+    <label for="manager_name">Manager:</label>
+    <input
+        type="text"
+        id="manager_name"
+        name="manager_name"
+        value="{{ ticket.manager_name }}"
+        required
+    >
+
+    <br><br>
+
+    <label for="assigned_agent_id">Assigned Agent:</label>
+    <select id="assigned_agent_id" name="assigned_agent_id" required>
+
+        <option value="">Select User</option>
+
+        {% for user in users %}
+        <option value="{{ user.id }}">
+            {{ user.full_name }}
+        </option>
+        {% endfor %}
+
+        </select>
+
+    <br><br>
+
+    <button type="submit">
+        Save Changes
+    </button>
+
+    <a href="{{ url_for('ticket', ticket_id=ticket.id) }}">
+        Cancel
+    </a>
+
+</form>
+
+{% endblock %}

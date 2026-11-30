@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %} Register {% endblock %}
+<p>Test working</p>
+{% block content %}
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for msg in messages %}
+                <p>{{message}}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+<h1>Create Account</h1>
+
+<form method="POST" action="{{ url_for('register') }}">
+    <p>
+        <label for="full_name">Full Name:</label>
+        <input type="text" id="full_name" name="full_name" required>
+    </p>
+
+    <p>
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" required>
+    </p>
+
+    <p>
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required>
+    </p>
+
+    <p>
+        <label for="access_level">Access Level:</label>
+        <select id="access_level" name="access_level">
+            <option value="Regular">Regular</option>
+            <option value="Admin">Admin</option>
+        </select>
+    </p>
+
+    <input type="submit" value="Create Account">
+
+</form>
+
+{% endblock %}

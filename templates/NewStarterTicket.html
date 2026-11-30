@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Create New Starter Ticket
+{% endblock %}
+
+{% block content %}
+
+<h1>Create New Starter Ticket</h1>
+
+<form method="POST" action="{{ url_for('new_starter_ticket') }}">
+
+    <p>
+        <label for="starter_full_name">Starter Full Name:</label>
+        <input type="text"
+               id="starter_full_name"
+               name="starter_full_name"
+               required>
+    </p>
+
+
+    <p>
+        <label for="username">username:</label>
+        <input type="text"
+               id="username"
+               name="username"
+               required>
+    </p>
+
+
+    <p>
+        <label for="job_title">Job Title:</label>
+        <select id="job_title" name="job_title" required>
+            <option value="">Select Job Title</option>
+            <option value="Senior Associate">Senior Associate</option>
+            <option value="Solicitor">Solicitor</option>
+            <option value="Data Engineer">Data Engineer</option>
+        </select>
+    </p>
+
+
+    <p>
+        <label for="department">Department:</label>
+        <select id="department" name="department" required>
+            <option value="">Select Department</option>
+            <option value="Commercial Real Estate">Commercial Real Estate</option>
+            <option value="Human Resources">Human Resources</option>
+            <option value="Business Systems">Business Systems</option>
+        </select>
+    </p>
+
+
+    <p>
+        <label for="start_date">Start Date:</label>
+        <input type="date"
+               id="start_date"
+               name="start_date"
+               required>
+    </p>
+
+
+    <p>
+        <label for="office_location">Office Location:</label>
+        <select id="office_location" name="office_location" required>
+            <option value="">Select Office Location</option>
+            <option value="Ipswich">Ipswich</option>
+            <option value="Chelmsford">Chelmsford</option>
+            <option value="Sevenoaks">Sevenoaks</option>
+        </select>
+    </p>
+
+
+    <p>
+        <label for="manager_name">Manager Name:</label>
+        <input type="text"
+               id="manager_name"
+               name="manager_name"
+               required>
+    </p>
+
+
+    <p>
+        <label for="assigned_agent_id">Assigned Agent:</label>
+        <select id="assigned_agent_id" name="assigned_agent_id" required>
+
+            <option value="">Select User</option>
+
+            {% for user in users %}
+                <option value="{{ user.id }}">
+                    {{ user.full_name }}
+                </option>
+            {% endfor %}
+
+        </select>
+    </p>
+
+
+    <input type="submit" value="Create Ticket">
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}
+Home Page
+{% endblock %}
+
+{% block content %}
+<h1>Onboarding Tracker</h1>
+
+    <a href="{{ url_for('new_starter_ticket') }}">
+        <button type="button">Create New Starter Ticket</button>
+    </a>
+
+    <a href="{{ url_for('ticket_list') }}">
+        <button type="button">View New Starter tickets</button>
+    </a>
+
+
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Ticket #{{ ticket.id }}
+{% endblock %}
+
+{% block content %}
+
+<a href="{{ url_for('ticket_list') }}">
+    Back to tickets
+</a>
+
+<a href="{{ url_for('update_ticket', ticket_id=ticket.id) }}">
+    <button type="button">Edit Ticket</button>
+</a>
+
+<div class="ticket-page">
+
+    <main class="ticket-main">
+
+        <section class="ticket-section">
+
+            <div class="ticket-heading">
+                <div>
+                    <p class="ticket-number">
+                        Ticket #{{ ticket.id }}
+                    </p>
+
+                    <h1>{{ ticket.starter_full_name }}</h1>
+                </div>
+
+                <span class="ticket-status">
+                    {{ ticket.overall_status }}
+                </span>
+            </div>
+
+            <div class="ticket-information">
+
+                <p>
+                    <strong>Job title:</strong>
+                    {{ ticket.job_title }}
+                </p>
+
+                <p>
+                    <strong>Department:</strong>
+                    {{ ticket.department }}
+                </p>
+
+                <p>
+                    <strong>Start date:</strong>
+                    {{ ticket.start_date }}
+                </p>
+
+                <p>
+                    <strong>Office location:</strong>
+                    {{ ticket.office_location }}
+                </p>
+
+                <p>
+                    <strong>Manager:</strong>
+                    {{ ticket.manager_name }}
+                </p>
+
+                <p>
+                    <strong>Assigned engineer:</strong>
+
+                    {% if assigned_agent %}
+                        {{ assigned_agent.username }}
+                    {% else %}
+                        User not found
+                    {% endif %}
+                </p>
+
+            </div>
+
+        </section>
+
+        <section class="ticket-section">
+
+            <h2>Engineer Notes</h2>
+
+            <form method="POST">
+
+                <label for="engineer_notes">
+                    Notes
+                </label>
+
+                <textarea
+                    id="engineer_notes"
+                    name="engineer_notes"
+                    rows="10"
+                    placeholder="Enter updates, troubleshooting notes or other relevant information..."
+                >{{ ticket.engineer_notes or '' }}</textarea>
+
+                <button type="submit">
+                    Save Notes
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <aside class="todo-panel">
+
+        <h2>Onboarding Tasks</h2>
+
+        <p>
+            The onboarding to-do list will be added here later.
+        </p>
+
+    </aside>
+
+</div>
+
+{% endblock %}
