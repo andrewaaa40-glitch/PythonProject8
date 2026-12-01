@@ -2,7 +2,7 @@ import flask
 from flask import Flask, redirect, url_for, render_template, request, session, flash
 from flask_sqlalchemy import SQLAlchemy
 from datetime import timedelta, datetime
-from flask_login import LoginManager, UserMixin
+from flask_login import LoginManager, UserMixin, login_required, logout_user, current_user, login_user
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
@@ -20,14 +20,39 @@ class User(UserMixin, db.Model):
     password = db.Column(db.String(255), nullable=False)
     is_admin = db.Column(db.Boolean, nullable=False, default=False)
 
+##Ensuring everyone logs in to use application and checks who is logged in
+login_manager = LoginManager()
+login_manager.login_view = 'login' #redirects users trying to access document without logging in
+login_manager.init_app(app)
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
+
+
+##Login to app
+@app.route('/login', methods=['POST', 'GET'])
+def login():
+    if request.method == 'POST':
+        username = request.form['nm'].casefold()
+        password = request.form['password']
+        user = User.query.filter_by(username=username).first()
+
+        if user and check_password_hash(user.password, password):
+            flash('You are now logged in')
+            login_user(user)
+            return redirect(url_for('home'))
+
+        else:
+            flash('Password or username is incorrect', 'failed')
+
+    return render_template('login.html')
 
 
 @app.route('/',  methods=['POST', 'GET'])
+@login_required
 def home():
-    if not session.get('logged_in'):
-        return redirect(url_for('login'))
-    else:
-        return render_template('home.html')
+    return render_template('home.html')
 
 
 
@@ -179,36 +204,24 @@ def update_ticket(ticket_id):
         return redirect(url_for('ticket', ticket_id=chosen_ticket.id))
     return render_template('UpdateTicket.html', ticket=chosen_ticket, users=users)
 
+## Delete ticket
+@app.route('/tickets/<int:ticket_id>/delete', methods=['POST'])
+def delete_ticket(ticket_id):
+    chosen_ticket = new_starter_ticket.query.get_or_404(ticket_id)
+    db.session.delete(chosen_ticket)
+    db.session.commit()
+    flash('Ticket has been deleted successfully', 'success')
+    return redirect(url_for('ticket_list'))
 
-
-
-
-
-##Login to app
-@app.route('/login', methods=['POST', 'GET'])
-def login():
-    if request.method == 'POST':
-        username = request.form['nm'].casefold()
-        password = request.form['password']
-        user = User.query.filter_by(username=username).first()
-
-        if user and check_password_hash(user.password, password):
-            session['logged_in'] = True
-            flash('You are now logged in')
-            return redirect(url_for('home'))
-
-        else:
-            flash('Password or username is incorrect', 'failed')
-            return render_template('login.html')
-    return render_template('login.html')
 
 
 
 
 
 @app.route('/logout')
+@login_required
 def logout():
-    session.pop('logged_in', None)
+    logout_user()
     flash('You have been logged out', 'info')
     return redirect(url_for('login'))
 

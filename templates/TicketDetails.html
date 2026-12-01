@@ -14,6 +14,13 @@ Ticket #{{ ticket.id }}
     <button type="button">Edit Ticket</button>
 </a>
 
+
+<form method="POST"
+        action="{{ url_for('delete_ticket', ticket_id=ticket.id) }}"
+        onsubmit="return confirm('Are you sure you want to delete this ticket?');">
+    <button type="submit">Delete Ticket</button>
+</form>
+
 <div class="ticket-page">
 
     <main class="ticket-main">
