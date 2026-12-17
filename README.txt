@@ -34,8 +34,7 @@ It allows authorised users to manage new-starter tickets, assign agents, track o
         pip freeze > requirements.txt
 
 5. DATABASE SETUP
-The New-Starter IT Onboarding Tracker uses SQLite as its
-database, managed through Flask-SQLAlchemy.
+The New-Starter IT Onboarding Tracker uses SQLite as its database, managed through Flask-SQLAlchemy.
 
 The application contains three database tables:
 
@@ -150,9 +149,5 @@ Tests should use the isolated test database configured by the test fixtures, not
 - Port already in use: Stop the other local Flask process or run the application on another port.
 - Login problems: Confirm that a suitable test account exists and that the correct credentials are being used.
 
-10. SUBMISSION NOTES
-Include this README.txt in the root of the submitted project folder, alongside app.py (or the application's actual entry-point file).
-Also include the templates, static assets, required dependency information and any database setup resources needed to run the application.
 
 
-tetsss

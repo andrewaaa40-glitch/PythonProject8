@@ -84,7 +84,7 @@ def login():
 
     return render_template('login.html')
 
-
+# Homepage route
 @app.route('/',  methods=['POST', 'GET'])
 @login_required
 def home():
@@ -376,6 +376,7 @@ def update_users(user_id):
     return render_template('UpdateUser.html', user=chosen_user)
 
 
+#Delete registered users
 @app.route('/delete_user/<int:user_id>', methods=['POST'])
 @login_required
 def delete_registered_user(user_id):
@@ -419,7 +420,6 @@ def delete_registered_user(user_id):
 
     flash('User has been deleted successfully', 'success')
     return redirect(url_for('registered_users'))
-
 
 
 ##Logout
