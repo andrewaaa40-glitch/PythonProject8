@@ -6,97 +6,105 @@ Create New Starter Ticket
 
 {% block content %}
 
-<h1>Create New Starter Ticket</h1>
+<div class="form-container">
 
-<form method="POST" action="{{ url_for('new_starter_ticket') }}">
+    <h1>Create New Starter Ticket</h1>
 
-    <p>
-        <label for="starter_full_name">Starter Full Name:</label>
-        <input type="text"
-               id="starter_full_name"
-               name="starter_full_name"
-               required>
-    </p>
+    <form method="POST"
+          action="{{ url_for('new_starter_ticket') }}"
+          class="ticket-form">
 
+        <div class="form-group">
+            <label for="starter_full_name">Starter Full Name:</label>
+            <input type="text"
+                   id="starter_full_name"
+                   name="starter_full_name"
+                   required>
+        </div>
 
-    <p>
-        <label for="username">username:</label>
-        <input type="text"
-               id="username"
-               name="username"
-               required>
-    </p>
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text"
+                   id="username"
+                   name="username"
+                   required>
+        </div>
 
+        <div class="form-group">
+            <label for="job_title">Job Title:</label>
+            <select id="job_title" name="job_title" required>
+                <option value="">Select Job Title</option>
+                <option value="Solicitor">Solicitor</option>
+                <option value="Senior Associate">Senior Associate</option>
+                <option value="Data Engineer">Data Engineer</option>
+                <option value="Client Services Assistant">Client Services Assistant</option>
+            </select>
+        </div>
 
-    <p>
-        <label for="job_title">Job Title:</label>
-        <select id="job_title" name="job_title" required>
-            <option value="">Select Job Title</option>
-            <option value="Senior Associate">Senior Associate</option>
-            <option value="Solicitor">Solicitor</option>
-            <option value="Data Engineer">Data Engineer</option>
-        </select>
-    </p>
+        <div class="form-group">
+            <label for="department">Department:</label>
+            <select id="department" name="department" required>
+                <option value="">Select Department</option>
+                <option value="Commercial Real Estate">Commercial Real Estate</option>
+                <option value="Residential Real Estate">Residential Real Estate</option>
+                <option value="Business Systems">Business Systems</option>
+                <option value="Operations">Operations</option>
+            </select>
+        </div>
 
+        <div class="form-group">
+            <label for="start_date">Start Date:</label>
+            <input type="date"
+                   id="start_date"
+                   name="start_date"
+                   required>
+        </div>
 
-    <p>
-        <label for="department">Department:</label>
-        <select id="department" name="department" required>
-            <option value="">Select Department</option>
-            <option value="Commercial Real Estate">Commercial Real Estate</option>
-            <option value="Human Resources">Human Resources</option>
-            <option value="Business Systems">Business Systems</option>
-        </select>
-    </p>
+        <div class="form-group">
+            <label for="office_location">Office Location:</label>
+            <select id="office_location" name="office_location" required>
+                <option value="">Select Office Location</option>
+                <option value="Ipswich">Ipswich</option>
+                <option value="Chelmsford">Chelmsford</option>
+                <option value="Sevenoaks">Sevenoaks</option>
+            </select>
+        </div>
 
+        <div class="form-group">
+            <label for="manager_name">Manager Name:</label>
+            <input type="text"
+                   id="manager_name"
+                   name="manager_name"
+                   required>
+        </div>
 
-    <p>
-        <label for="start_date">Start Date:</label>
-        <input type="date"
-               id="start_date"
-               name="start_date"
-               required>
-    </p>
+        <div class="form-group">
+            <label for="assigned_agent_id">Assigned Agent:</label>
 
+            <select id="assigned_agent_id"
+                    name="assigned_agent_id"
+                    required>
 
-    <p>
-        <label for="office_location">Office Location:</label>
-        <select id="office_location" name="office_location" required>
-            <option value="">Select Office Location</option>
-            <option value="Ipswich">Ipswich</option>
-            <option value="Chelmsford">Chelmsford</option>
-            <option value="Sevenoaks">Sevenoaks</option>
-        </select>
-    </p>
+                <option value="">Select User</option>
 
+                {% for user in users %}
+                    {% if not user.is_admin %}
+                        <option value="{{ user.id }}">
+                            {{ user.full_name }}
+                        </option>
+                    {% endif %}
+                {% endfor %}
+                <option value="Unassigned">Unassigned</option>
 
-    <p>
-        <label for="manager_name">Manager Name:</label>
-        <input type="text"
-               id="manager_name"
-               name="manager_name"
-               required>
-    </p>
+            </select>
+        </div>
 
+        <input type="submit"
+               value="Create Ticket"
+               class="create-button">
 
-    <p>
-        <label for="assigned_agent_id">Assigned Agent:</label>
-        <select id="assigned_agent_id" name="assigned_agent_id" required>
+    </form>
 
-            <option value="">Select User</option>
-
-            {% for user in users %}
-                <option value="{{ user.id }}">
-                    {{ user.full_name }}
-                </option>
-            {% endfor %}
-
-        </select>
-    </p>
-
-
-    <input type="submit" value="Create Ticket">
-
-</form>
+</div>
 
 {% endblock %}

@@ -1,107 +1,139 @@
 {% extends 'base.html' %}
 
 {% block title %}
-    Update Ticket #{{ ticket.id }}
+Update Ticket #{{ ticket.id }}
 {% endblock %}
 
 {% block content %}
 
-<h1>Update New Starter Ticket</h1>
+<div class="form-container">
 
-<form method="POST"
-      onsubmit="return confirm('Are you sure you want to save these changes?');">
+    <h1>Update New Starter Ticket</h1>
 
-    <label for="starter_full_name">Starter Name:</label>
-    <input
-        type="text"
-        id="starter_full_name"
-        name="starter_full_name"
-        value="{{ ticket.starter_full_name }}"
-        required
-    >
+    <form method="POST"
+          class="ticket-form"
+          onsubmit="return confirm('Are you sure you want to save these changes?');">
 
-    <br><br>
+        <div class="form-group">
+            <label for="starter_full_name">Starter Full Name:</label>
+            <input type="text"
+                   id="starter_full_name"
+                   name="starter_full_name"
+                   value="{{ ticket.starter_full_name }}"
+                   required>
+        </div>
 
-    <label for="job_title">Job Title:</label>
-    <input
-        type="text"
-        id="job_title"
-        name="job_title"
-        value="{{ ticket.job_title }}"
-        required
-    >
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text"
+                   id="username"
+                   name="username"
+                   value="{{ ticket.username }}"
+                   required>
+        </div>
 
-    <br><br>
+        <div class="form-group">
+            <label for="job_title">Job Title:</label>
 
-    <label for="department">Department:</label>
-    <input
-        type="text"
-        id="department"
-        name="department"
-        value="{{ ticket.department }}"
-        required
-    >
+            <select id="job_title" name="job_title" required>
+                <option value="">Select Job Title</option>
 
-    <br><br>
+                {% for job in ['Solicitor', 'Senior Associate', 'Data Engineer', 'Client Services Assistant'] %}
+                <option value="{{ job }}"
+                    {% if ticket.job_title == job %}selected{% endif %}>
+                    {{ job }}
+                </option>
+                {% endfor %}
 
-    <label for="start_date">Start Date:</label>
-    <input
-        type="date"
-        id="start_date"
-        name="start_date"
-        value="{{ ticket.start_date }}"
-        required
-    >
+            </select>
+        </div>
 
-    <br><br>
+        <div class="form-group">
+            <label for="department">Department:</label>
 
-        <p>
-        <label for="office_location">Office Location: </label>
-        <select id="office_location" name="office_location"  required>
-            <option value="">Select Office Location</option>
-            <option value="Ipswich">Ipswich</option>
-            <option value="Chelmsford">Chelmsford</option>
-            <option value="Sevenoaks">Sevenoaks</option>
-        </select>
+            <select id="department" name="department" required>
+                <option value="">Select Department</option>
 
-    </p>
+                {% for department in ['Commercial Real Estate', 'Residential Real Estate', 'Business Systems', 'Operations'] %}
+                <option value="{{ department }}"
+                    {% if ticket.department == department %}selected{% endif %}>
+                    {{ department }}
+                </option>
+                {% endfor %}
 
-    <br><br>
+            </select>
+        </div>
 
-    <label for="manager_name">Manager:</label>
-    <input
-        type="text"
-        id="manager_name"
-        name="manager_name"
-        value="{{ ticket.manager_name }}"
-        required
-    >
+        <div class="form-group">
+            <label for="start_date">Start Date:</label>
 
-    <br><br>
+            <input type="date"
+                   id="start_date"
+                   name="start_date"
+                   value="{{ ticket.start_date }}"
+                   required>
+        </div>
 
-    <label for="assigned_agent_id">Assigned Agent:</label>
-    <select id="assigned_agent_id" name="assigned_agent_id" required>
+        <div class="form-group">
+            <label for="office_location">Office Location:</label>
 
-        <option value="">Select User</option>
+            <select id="office_location" name="office_location" required>
+                <option value="">Select Office Location</option>
 
-        {% for user in users %}
-        <option value="{{ user.id }}">
-            {{ user.full_name }}
-        </option>
-        {% endfor %}
+                {% for office in ['Ipswich', 'Chelmsford', 'Sevenoaks'] %}
+                <option value="{{ office }}"
+                    {% if ticket.office_location == office %}selected{% endif %}>
+                    {{ office }}
+                </option>
+                {% endfor %}
 
-        </select>
+            </select>
+        </div>
 
-    <br><br>
+        <div class="form-group">
+            <label for="manager_name">Manager Name:</label>
 
-    <button type="submit">
-        Save Changes
-    </button>
+            <input type="text"
+                   id="manager_name"
+                   name="manager_name"
+                   value="{{ ticket.manager_name }}"
+                   required>
+        </div>
 
-    <a href="{{ url_for('ticket', ticket_id=ticket.id) }}">
-        Cancel
-    </a>
+        <div class="form-group">
+            <label for="assigned_agent_id">Assigned Agent:</label>
 
-</form>
+            <select id="assigned_agent_id"
+                    name="assigned_agent_id"
+                    required>
+
+                <option value="">Select User</option>
+
+                {% for user in users %}
+                <option value="{{ user.id }}"
+                    {% if ticket.assigned_agent_id == user.id %}selected{% endif %}>
+                    {{ user.full_name }}
+                </option>
+                {% endfor %}
+
+                <option value="Unassigned"
+                    {% if ticket.assigned_agent_id == None %}selected{% endif %}>
+                    Unassigned
+                </option>
+
+            </select>
+        </div>
+
+        <input type="submit"
+               value="Save Changes"
+               class="create-button">
+
+        <a href="{{ url_for('ticket', ticket_id=ticket.id) }}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
 
 {% endblock %}

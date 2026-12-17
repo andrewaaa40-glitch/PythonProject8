@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Registered Users
+{% endblock %}
+
+{% block content %}
+
+
+<div class="users-page">
+
+    <div class="users-header">
+
+        <div>
+            <h1>Registered Users</h1>
+            <p>View and manage users registered on the system.</p>
+        </div>
+
+        <a href="{{ url_for('register') }}" class="btn btn-primary">
+            + Register User
+        </a>
+
+    </div>
+
+
+    <div class="users-grid">
+
+        {% for user in registered_users %}
+
+        <div class="user-card">
+
+            <div class="user-card-header">
+
+                <div>
+                    <h2>{{ user.full_name }}</h2>
+                    <span class="username">{{ user.username }}</span>
+                </div>
+
+                {% if user.is_admin %}
+                    <span class="role-badge admin-badge">Admin</span>
+                {% else %}
+                    <span class="role-badge regular-badge">Regular</span>
+                {% endif %}
+
+            </div>
+
+            <div class="user-information">
+
+                <div class="user-info-item">
+                    <span class="info-label">User ID</span>
+                    <span class="info-value">{{ user.id }}</span>
+                </div>
+
+                <div class="user-info-item">
+                    <span class="info-label">Username</span>
+                    <span class="info-value">{{ user.username }}</span>
+                </div>
+
+                <div class="user-info-item">
+                    <span class="info-label">Access Level</span>
+
+                    <span class="info-value">
+                        {% if user.is_admin %}
+                            Admin
+                        {% else %}
+                            Regular
+                        {% endif %}
+                    </span>
+                </div>
+
+            </div>
+
+
+
+            <div class="user-actions">
+
+                <a href="{{ url_for('update_users', user_id=user.id) }}"
+                   class="btn btn-primary">
+                    Edit User
+                </a>
+
+                {% if current_user.is_admin %}
+
+                <form method="POST"
+                      action="{{ url_for('delete_registered_user', user_id=user.id) }}"
+                      onsubmit="return confirm('Are you sure you want to delete this user?');">
+
+                    <button type="submit" class="btn btn-danger">
+                        Delete User
+                    </button>
+
+                </form>
+
+    {% endif %}
+        </div>
+    </div>
+
+    {% else %}
+        <div class="no-users">
+            <p>No registered users found.</p>
+        </div>
+    {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Update User
+{% endblock %}
+
+{% block content %}
+
+<div class="update-user-page">
+
+    <div class="update-user-card">
+
+        <div class="update-user-header">
+            <h1>Update User</h1>
+            <p>Edit the account details for {{ user.full_name }}.</p>
+        </div>
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+
+                <input
+                    type="text"
+                    id="full_name"
+                    name="full_name"
+                    value="{{ user.full_name }}"
+                    required
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="username">Username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    value="{{ user.username }}"
+                    required
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="password">New Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Leave blank to keep current password"
+                >
+
+                <small>
+                    Leave blank if you do not want to change the password.
+                </small>
+            </div>
+
+
+            <div class="form-group">
+                <label for="access_level">Access Level</label>
+
+                <select
+                    id="access_level"
+                    name="access_level"
+                    required
+                >
+
+                    <option value="Regular"
+                        {% if not user.is_admin %}selected{% endif %}>
+                        Regular
+                    </option>
+
+                    <option value="Admin"
+                        {% if user.is_admin %}selected{% endif %}>
+                        Admin
+                    </option>
+
+                </select>
+            </div>
+
+
+            <div class="update-user-actions">
+
+                <a href="{{ url_for('registered_users') }}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
