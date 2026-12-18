@@ -4,3 +4,20 @@
 2026-12-16 23:27:15,705 - WARNING - Failed login attempt
 2026-12-16 23:28:20,371 - WARNING - Failed login attempt
 2026-12-16 23:28:35,459 - WARNING - Failed login attempt
+2026-12-18 12:59:48,422 - WARNING - Failed login attempt
+2026-12-18 12:59:52,496 - WARNING - Failed login attempt
+2026-12-18 14:26:57,078 - WARNING - Registration failed: Username already exists
+2026-12-18 14:28:40,385 - WARNING - Failed login attempt
+2026-12-18 14:28:50,775 - WARNING - Failed login attempt
+2026-12-18 14:33:47,352 - WARNING - New-starter ticket creation failed as username: deborahj already exists
+2026-12-18 15:06:18,043 - WARNING - Unauthorized update attempt for user ID 2
+2026-12-18 15:06:19,089 - WARNING - Unauthorized update attempt for user ID 2
+2026-12-18 15:06:21,372 - WARNING - Unauthorized update attempt for user ID 2
+2026-12-18 15:06:22,277 - WARNING - Unauthorized update attempt for user ID 2
+2026-12-18 15:06:26,661 - WARNING - Unauthorized update attempt for user ID 2
+2026-12-18 15:06:37,398 - WARNING - Unauthorized update attempt for user ID 3
+2026-12-18 15:07:05,490 - WARNING - Registration failed: Username already exists
+2026-12-18 15:07:52,969 - WARNING - Unauthorized update attempt for user ID 5
+2026-12-18 16:11:14,171 - WARNING - Registration failed: Username already exists
+2026-12-18 16:11:46,070 - WARNING - Registration failed: Username already exists
+2026-12-18 16:18:29,944 - WARNING - Unauthorized update attempt for user ID 6

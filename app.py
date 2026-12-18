@@ -90,6 +90,9 @@ def login():
 def home():
     return render_template('home.html')
 
+#Password validation
+def validate_password(password):
+    return len(password) >= 8
 
 
 #  Create new engineer oh HR
@@ -98,12 +101,21 @@ def register():
     if request.method == 'POST':
         full_name = request.form['full_name']
         username = request.form['username'].casefold()
-        password = generate_password_hash(request.form['password'])
 
-        if request.form['access_level'] == 'Admin':
-            is_admin = True
-        else:
-            is_admin = False
+        ## Create and hash password if it meets password requirements
+        password = request.form['password']
+
+        if not validate_password(password):
+            flash("Password must contain at least 8 characters", "failed")
+            return redirect(url_for('register'))
+
+        password = generate_password_hash(password)
+
+        is_admin = False
+
+        if current_user.is_authenticated and current_user.is_admin:
+            if request.form.get('access_level') == 'Admin':
+                is_admin = True
 
         new_user = User(
             full_name=full_name,
@@ -112,14 +124,21 @@ def register():
             is_admin=is_admin
         )
 
-        if User.query.filter_by(username=username).first() is None:
-            db.session.add(new_user)
-            db.session.commit()
-            flash('You are now registered', 'success')
-            if current_user.is_authenticated:
-                return redirect(url_for('registered_users'))
-            else:
-                return redirect(url_for('login'))
+        if (User.query.filter_by(username=username).first() is None
+                and NewStarterTicket.query.filter_by(username=username).first() is None):
+            try:
+                db.session.add(new_user)
+                db.session.commit()
+                flash('You are now registered', 'success')
+                if current_user.is_authenticated:
+                    return redirect(url_for('registered_users'))
+                else:
+                    return redirect(url_for('login'))
+            except SQLAlchemyError:
+                db.session.rollback()
+                app.logger.exception("Database error during registration")
+                flash("Something went wrong, please try again", "failed")
+                return redirect(url_for('register'))
 
 
 
@@ -167,7 +186,9 @@ def new_starter_ticket():
             assigned_agent_id=assigned_agent_id,
 
         )
-        if NewStarterTicket.query.filter_by(username=username).first() is None:
+        # Checks name does not appear in User and NewStarterTicket tables
+        if (NewStarterTicket.query.filter_by(username=username).first() is None
+                and User.query.filter_by(username=username).first() is None):
 
             try: #attempts to create ticket
                 db.session.add(new_ticket)  # creating ticket
@@ -348,29 +369,62 @@ def delete_ticket(ticket_id):
     return redirect(url_for('ticket_list'))
 
 
-##Update user
+## Update user
 @app.route('/registered_users/<int:user_id>', methods=['GET', 'POST'])
 @login_required
 def update_users(user_id):
-    #if not current_user.is_admin:
-    #    flash('You are not authorised to update this user', 'failed')
-    #    return redirect(url_for('registered_users'))
 
     chosen_user = User.query.get_or_404(user_id)
+
+    # Only admins or the account owner can update the account
+    if not current_user.is_admin and current_user.id != chosen_user.id:
+        app.logger.warning(
+            "Unauthorized update attempt for user ID %s", user_id
+        )
+        flash("You are not authorised to update this user", "failed")
+        return redirect(url_for('registered_users'))
+
     if request.method == 'POST':
+
+        # Update basic user details
         chosen_user.full_name = request.form['full_name'].strip().title()
-        chosen_user.username = request.form['username'].casefold()
+        chosen_user.username = request.form['username'].strip().casefold()
 
-        if request.form['password']:
-             chosen_user.password = generate_password_hash(request.form['password'])
+        # Update password
+        password = request.form.get('password', '')
 
-        if request.form['access_level'] == 'Admin':
-            chosen_user.is_admin = True
-        else:
-            chosen_user.is_admin = False
+        if password:
+            if not validate_password(password):
+                flash("Password must contain at least 8 characters", "failed")
+                return redirect(url_for('update_users', user_id=user_id))
 
-        db.session.commit()
-        flash('User has been updated successfully', 'success')
+            chosen_user.password = generate_password_hash(password)
+
+        # Only admins can change access levels
+        access_level = request.form.get('access_level')
+
+        requested_admin = access_level == 'Admin'
+
+        if not current_user.is_admin and requested_admin != chosen_user.is_admin:
+            app.logger.warning(
+                "Unauthorised access-level change attempt for user ID %s",
+                user_id
+            )
+            flash("You are not authorised to change access levels", "failed")
+            return redirect(url_for('update_users', user_id=user_id))
+
+        if current_user.is_admin:
+            chosen_user.is_admin = requested_admin
+
+        try:
+            db.session.commit()
+            flash("User updated successfully", "success")
+
+        except Exception:
+            db.session.rollback()
+            app.logger.exception("Failed to update user ID %s", user_id)
+            flash("Unable to update user", "failed")
+
         return redirect(url_for('registered_users'))
 
     return render_template('UpdateUser.html', user=chosen_user)
