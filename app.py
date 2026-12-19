@@ -364,9 +364,15 @@ def delete_ticket(ticket_id):
 
     chosen_ticket = NewStarterTicket.query.get_or_404(ticket_id)
     db.session.delete(chosen_ticket)
-    db.session.commit()
-    flash('Ticket has been deleted successfully', 'success')
-    return redirect(url_for('ticket_list'))
+    try:
+        db.session.commit()
+        flash('Ticket has been deleted successfully', 'success')
+        return redirect(url_for('ticket_list'))
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('Database error deleting ticket ID %s',ticket_id)
+        flash('An error occurred while deleting ticket.','failed')
+        return redirect(url_for('ticket_list'))
 
 
 ## Update user

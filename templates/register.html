@@ -38,9 +38,9 @@
             <label for="access_level">Access Level</label>
             <select id="access_level" name="access_level" required>
                 <option value="Regular">Regular</option>
-                {% if current_user.is_admin %}
-                    <option value="Admin">Admin</option>
-                {% endif %}
+            {% if current_user.is_admin %}
+                <option value="Admin">Admin</option>
+            {% endif %}
             </select>
         </div>
 

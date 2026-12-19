@@ -21,3 +21,9 @@
 2026-12-18 16:11:14,171 - WARNING - Registration failed: Username already exists
 2026-12-18 16:11:46,070 - WARNING - Registration failed: Username already exists
 2026-12-18 16:18:29,944 - WARNING - Unauthorized update attempt for user ID 6
+2026-12-19 23:03:20,186 - WARNING - Unauthorized update attempt for user ID 1
+2026-12-19 23:03:45,002 - WARNING - Unauthorised access-level change attempt for user ID 4
+2026-12-19 23:07:05,784 - WARNING - Unauthorized update attempt for user ID 3
+2026-12-19 23:07:12,830 - WARNING - Unauthorised access-level change attempt for user ID 4
+2026-12-19 23:24:40,386 - WARNING - Unauthorized update attempt for user ID 1
+2026-12-19 23:24:43,107 - WARNING - Unauthorized update attempt for user ID 2

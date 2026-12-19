@@ -59,6 +59,7 @@ Update User
             </div>
 
 
+            {% if current_user.is_admin %}
             <div class="form-group">
                 <label for="access_level">Access Level</label>
 
@@ -68,18 +69,19 @@ Update User
                     required
                 >
 
-                    <option value="Regular"
+                     <option value="Regular"
                         {% if not user.is_admin %}selected{% endif %}>
                         Regular
-                    </option>
+                     </option>
 
-                    <option value="Admin"
+                     <option value="Admin"
                         {% if user.is_admin %}selected{% endif %}>
                         Admin
-                    </option>
+                     </option>
 
                 </select>
             </div>
+            {% endif %}
 
 
             <div class="update-user-actions">
