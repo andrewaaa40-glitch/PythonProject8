@@ -92,12 +92,27 @@ def home():
 
 #Password validation
 def validate_password(password):
-    return len(password) >= 8
+    return len(password) >= 8 # Minimum of 8 chars
 
-## Checks if username is being used by a registered user or for a new-starter
-def is_username_available(username):
-    return (User.query.filter_by(username=username).first() is None
-            and NewStarterTicket.query.filter_by(username=username).first() is None)
+## Check if a username is already used by a registered user or new-starter
+def is_username_available(username, exclude_ticket_id=None, exclude_user_id=None):
+
+    # Check if the username exists in the registered users table
+    user_query = User.query.filter_by(username=username)
+
+    # Exclude its own User ID to stop it flagging as a duplicate
+    if exclude_user_id is not None:
+        user_query = user_query.filter(User.id != exclude_user_id)
+
+    # Check if username exists in the new-starter tickets table
+    ticket_query = NewStarterTicket.query.filter_by(username=username)
+
+    # Exclude its own new-starter ticket ID to stop it flagging as a duplicate
+    if exclude_ticket_id is not None:
+        ticket_query = ticket_query.filter(NewStarterTicket.id != exclude_ticket_id)
+
+    # Return True if the username is available in both tables, otherwise False
+    return user_query.first() is None and ticket_query.first() is None
 
 
 #  Create new engineer oh HR
@@ -105,7 +120,7 @@ def is_username_available(username):
 def register():
     if request.method == 'POST':
         full_name = request.form['full_name']
-        username = request.form['username'].casefold()
+        username = request.form['username'].strip().casefold()
 
         ## Create and hash password if it meets password requirements
         password = request.form['password']
@@ -134,7 +149,6 @@ def register():
 
                 db.session.add(new_user)
                 db.session.commit()
-
                 flash('You are now registered', 'success')
 
                 if current_user.is_authenticated:
@@ -176,6 +190,7 @@ def new_starter_ticket():
         job_title = request.form['job_title']
         department = request.form['department']
 
+        # Ensuring new-starters have a future-date
         start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d').date()
         if start_date < date.today():
             flash('Start date cannot be in the past', 'failed')
@@ -184,6 +199,7 @@ def new_starter_ticket():
         office_location = request.form['office_location']
         manager_name = request.form['manager_name']
 
+        # Existing Engineer validation
         assigned_agent_id = request.form['assigned_agent_id']
         if not db.session.get(User, int(assigned_agent_id)): # Returns an error message if registered user does not exist
             app.logger.warning('User not found when creating new starter ticket')
@@ -224,7 +240,7 @@ def new_starter_ticket():
 
             else:
                 app.logger.warning(f'New-starter ticket creation failed as username: {username} already exists')
-                flash(f'{starter_full_name} has this username. Please choose another username ', 'information')
+                flash('Username already exists. Please choose another username.', 'warning')
                 return redirect(url_for('new_starter_ticket'))
 
         except SQLAlchemyError: # Catch database errors
@@ -280,6 +296,8 @@ def ticket(ticket_id):
                            tasks=tasks, completed_tasks=completed_tasks,
                            total_tasks=total_tasks,
                            progress=progress)
+
+
 ##Route for saving checkbox changes
 @app.route('/tickets/<int:ticket_id>/tasks', methods=['POST'])
 @login_required
@@ -329,15 +347,13 @@ def update_ticket(ticket_id):
     users = User.query.all()
     if request.method == 'POST':
 
+        # Available username check
         new_username = request.form['username'].strip().casefold()
-        existing_new_starter = NewStarterTicket.query.filter_by(username=new_username).first()
-        if existing_new_starter and existing_new_starter.id != chosen_ticket.id: # Checking username is not in use
-
+        if not is_username_available(new_username, exclude_ticket_id=ticket_id):
             app.logger.warning('Ticket ID %s: Username update failed as username already exists',ticket_id)
-
-            flash(f'{existing_new_starter.starter_full_name} already has this username. '
-                'Please choose another username.','warning')
+            flash('Username already exists. Please choose another username.', 'warning')
             return redirect(url_for('update_ticket', ticket_id=ticket_id))
+
 
         chosen_ticket.starter_full_name = request.form['starter_full_name'].title().strip()
         chosen_ticket.username = new_username
@@ -349,7 +365,7 @@ def update_ticket(ticket_id):
         if chosen_ticket.department != new_department:
 
             chosen_ticket.onboarding_tasks.clear() # Remove existing onboarding tasks
-            task_names = get_onboarding_tasks(new_department) # Gets tasks for the new department
+            task_names = get_onboarding_tasks(new_department) # Get tasks for the new department
 
             # Create new onboarding tasks
             for task_name in task_names:
@@ -423,46 +439,51 @@ def update_users(user_id):
 
     if request.method == 'POST':
 
-        # Update basic user details
-        chosen_user.full_name = request.form['full_name'].strip().title()
-        chosen_user.username = request.form['username'].strip().casefold()
-
-        # Update password
+        # Get submitted details to update database
+        full_name = request.form['full_name'].strip().title()
+        new_username = request.form['username'].strip().casefold()
         password = request.form.get('password', '')
 
-        if password:
-            if not validate_password(password):
-                flash("Password must contain at least 8 characters", "failed")
-                return redirect(url_for('update_users', user_id=user_id))
-
-            chosen_user.password = generate_password_hash(password)
-
-        # Only admins can change access levels
-        access_level = request.form.get('access_level')
-
-        requested_admin = access_level == 'Admin'
-
-        if not current_user.is_admin and requested_admin != chosen_user.is_admin:
-            app.logger.warning(
-                "Unauthorised access-level change attempt for user ID %s",
-                user_id
-            )
-            flash("You are not authorised to change access levels", "failed")
+        # Validate password before updating user
+        if password and not validate_password(password):
+            flash("Password must contain at least 8 characters", "failed")
             return redirect(url_for('update_users', user_id=user_id))
 
+        # Only admins can change access levels
         if current_user.is_admin:
-            chosen_user.is_admin = requested_admin
+            requested_admin = request.form.get('access_level') == 'Admin'
+        else:
+            requested_admin = chosen_user.is_admin
 
         try:
-            db.session.commit()
-            flash("User updated successfully", "success")
+            # Check username against other users and new-starter tickets
+            if not is_username_available(new_username, exclude_user_id=user_id):
+                app.logger.warning("User ID %s: Username update failed as username already exists",user_id)
+                flash("Username already exists. Please choose another.", "warning")
+                return redirect(url_for('update_users', user_id=user_id))
 
-        except Exception:
+            # Update user details
+            chosen_user.full_name = full_name
+            chosen_user.username = new_username
+
+            # Update password only if provided
+            if password:
+                chosen_user.password = generate_password_hash(password)
+
+            # Update access level only for admins
+            if current_user.is_admin:
+                chosen_user.is_admin = requested_admin
+
+            db.session.commit()
+
+            flash("User updated successfully", "success")
+            return redirect(url_for('registered_users'))
+
+        except SQLAlchemyError:
             db.session.rollback()
             app.logger.exception("Failed to update user ID %s", user_id)
             flash("Unable to update user", "failed")
-
-        return redirect(url_for('registered_users'))
+            return redirect(url_for('update_users', user_id=user_id))
 
     return render_template('UpdateUser.html', user=chosen_user)
 
