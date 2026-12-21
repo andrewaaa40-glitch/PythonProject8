@@ -1,7 +1,7 @@
 # Standard library imports
 import logging
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, date
 from logging.handlers import RotatingFileHandler
 
 # Third-party imports
@@ -94,6 +94,11 @@ def home():
 def validate_password(password):
     return len(password) >= 8
 
+## Checks if username is being used by a registered user or for a new-starter
+def is_username_available(username):
+    return (User.query.filter_by(username=username).first() is None
+            and NewStarterTicket.query.filter_by(username=username).first() is None)
+
 
 #  Create new engineer oh HR
 @app.route('/register', methods=['POST', 'GET'])
@@ -124,27 +129,28 @@ def register():
             is_admin=is_admin
         )
 
-        if (User.query.filter_by(username=username).first() is None
-                and NewStarterTicket.query.filter_by(username=username).first() is None):
-            try:
+        try:
+            if is_username_available(new_user.username): # Runs block if no user or new-starter is using this username
+
                 db.session.add(new_user)
                 db.session.commit()
+
                 flash('You are now registered', 'success')
+
                 if current_user.is_authenticated:
                     return redirect(url_for('registered_users'))
                 else:
                     return redirect(url_for('login'))
-            except SQLAlchemyError:
-                db.session.rollback()
-                app.logger.exception("Database error during registration")
-                flash("Something went wrong, please try again", "failed")
+
+            else:
+                app.logger.warning('Registration failed: Username already exists')
+                flash('Username is taken', 'warning')
                 return redirect(url_for('register'))
 
-
-
-        else:
-            app.logger.warning('Registration failed: Username already exists')  #logs failed registration attempt
-            flash('Username is taken','warning') # Shows error message to user
+        except SQLAlchemyError:
+            db.session.rollback()
+            app.logger.exception('Database error during registration')
+            flash('Something went wrong, please try again', 'failed')
             return redirect(url_for('register'))
 
     return render_template('register.html')
@@ -169,15 +175,25 @@ def new_starter_ticket():
         username = request.form['username'].strip().casefold()
         job_title = request.form['job_title']
         department = request.form['department']
+
         start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d').date()
+        if start_date < date.today():
+            flash('Start date cannot be in the past', 'failed')
+            return redirect(url_for('new_starter_ticket'))
+
         office_location = request.form['office_location']
         manager_name = request.form['manager_name']
+
         assigned_agent_id = request.form['assigned_agent_id']
+        if not db.session.get(User, int(assigned_agent_id)): # Returns an error message if registered user does not exist
+            app.logger.warning('User not found when creating new starter ticket')
+            flash('Please select a valid engineer', 'failed')
+            return redirect(url_for('new_starter_ticket'))
 
 
         new_ticket = NewStarterTicket(
             starter_full_name=starter_full_name.title(),
-            username=username.casefold(),
+            username=username,
             job_title=job_title,
             department=department,
             start_date=start_date,
@@ -186,11 +202,10 @@ def new_starter_ticket():
             assigned_agent_id=assigned_agent_id,
 
         )
-        # Checks name does not appear in User and NewStarterTicket tables
-        if (NewStarterTicket.query.filter_by(username=username).first() is None
-                and User.query.filter_by(username=username).first() is None):
 
-            try: #attempts to create ticket
+
+        try: #attempts to create ticket
+            if is_username_available(new_ticket.username):  # Runs block if no user or new-starter is using this username
                 db.session.add(new_ticket)  # creating ticket
                 db.session.flush() # Used to send ticket to db so it gets an ID. This is needed when assigning tasks to ticket
                 task_names = get_onboarding_tasks(department) # Gets task name based on department
@@ -207,15 +222,17 @@ def new_starter_ticket():
                 flash(f'New starter ticket for {starter_full_name} has been created successfully ', 'success')
                 return redirect(url_for('ticket', ticket_id=new_ticket.id))
 
-            except SQLAlchemyError: # Catch database errors
-                db.session.rollback() # Reverts database changes before it is commited if something goes wrong.
-                app.logger.exception('Database error when creating new-starter ticket') # Records a more detailed error log
-                flash('There was an error when creating new-starter ticket. Please try again', 'failed')
+            else:
+                app.logger.warning(f'New-starter ticket creation failed as username: {username} already exists')
+                flash(f'{starter_full_name} has this username. Please choose another username ', 'information')
                 return redirect(url_for('new_starter_ticket'))
-        else:
-            app.logger.warning(f'New-starter ticket creation failed as username: {username} already exists')
-            flash(f'{starter_full_name} has this username. Please choose another username ', 'information')
+
+        except SQLAlchemyError: # Catch database errors
+            db.session.rollback() # Reverts database changes before it is commited if something goes wrong.
+            app.logger.exception('Database error when creating new-starter ticket') # Records a more detailed error log
+            flash('There was an error when creating new-starter ticket. Please try again', 'failed')
             return redirect(url_for('new_starter_ticket'))
+
     return render_template('NewStarterTicket.html', users=users)
 
 
@@ -247,9 +264,16 @@ def ticket(ticket_id):
 
     if request.method == 'POST':
         chosen_ticket.engineer_notes = request.form['engineer_notes'].strip()
-        db.session.commit()
-        flash('Engineer notes has been updated successfully', 'success')
-        return redirect(url_for('ticket', ticket_id=ticket_id))
+        try:
+            db.session.commit()
+            flash('Engineer notes has been updated successfully', 'success')
+            return redirect(url_for('ticket', ticket_id=ticket_id))
+        except SQLAlchemyError:
+            db.session.rollback()
+            app.logger.exception('Database error when updating ticket')
+            flash('There was an error when updating ticket. Please try again', 'failed')
+            return redirect(url_for('ticket', ticket_id=ticket_id))
+
     return render_template('TicketDetails.html',
                            ticket=chosen_ticket,
                            assigned_agent=assigned_agent,
@@ -285,13 +309,17 @@ def update_onboarding_tasks(ticket_id):
 
     # Update ticket preview status
     chosen_ticket.overall_status = f"{progress}%"
+    try:
+        # Save BOTH checkbox changes and overall status
+        db.session.commit()
+        flash('Onboarding progress updated successfully','success')
+        return redirect(url_for('ticket', ticket_id=ticket_id))
+    except SQLAlchemyError:
+        db.session.rollback()
+        app.logger.exception('Database error when updating ticket onboarding tasks%s'
+                             , ticket_id)
+        flash('There was an error when updating ticket onboarding tasks. Please try again', 'failed')
 
-    # Save BOTH checkbox changes and overall status
-    db.session.commit()
-
-    flash('Onboarding progress updated successfully','success')
-
-    return redirect(url_for('ticket', ticket_id=ticket_id))
 
 ## Updating ticket
 @app.route('/tickets/<int:ticket_id>/edit', methods=['GET', 'POST'])
@@ -332,8 +360,11 @@ def update_ticket(ticket_id):
             chosen_ticket.overall_status = '0%'
 
         chosen_ticket.department = new_department
-        chosen_ticket.department = request.form['department'].strip()
         chosen_ticket.start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d').date()
+        if chosen_ticket.start_date < date.today():
+            flash('Start date cannot be in the past', 'failed')
+            return redirect(url_for('update_ticket', ticket_id=ticket_id))
+
         chosen_ticket.office_location = request.form['office_location'].strip()
         chosen_ticket.manager_name = request.form['manager_name'].strip()
         chosen_ticket.assigned_agent_id = request.form['assigned_agent_id'].strip()
@@ -476,10 +507,15 @@ def delete_registered_user(user_id):
 
     # Delete user if no tickets are assigned
     db.session.delete(chosen_user)
-    db.session.commit()
-
-    flash('User has been deleted successfully', 'success')
-    return redirect(url_for('registered_users'))
+    try:
+        db.session.commit()
+        flash('User has been deleted successfully', 'success')
+        return redirect(url_for('registered_users'))
+    except SQLAlchemyError:
+        db.session.rollback()
+        app.logger.exception("Failed to delete user ID %s", user_id)
+        flash("Unable to delete user", "failed")
+        return redirect(url_for('registered_users'))
 
 
 ##Logout

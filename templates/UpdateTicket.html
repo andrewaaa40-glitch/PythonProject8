@@ -116,11 +116,6 @@ Update Ticket #{{ ticket.id }}
                 </option>
                 {% endfor %}
 
-                <option value="Unassigned"
-                    {% if ticket.assigned_agent_id == None %}selected{% endif %}>
-                    Unassigned
-                </option>
-
             </select>
         </div>
 

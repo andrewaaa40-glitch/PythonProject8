@@ -58,16 +58,6 @@
 }
 
 
-/* Ticket status */
-.ticket-status {
-    padding: 6px 14px;
-    border-radius: 20px;
-    background-color: #eeeeee;
-    font-weight: 500;
-    white-space: nowrap;
-}
-
-
 /* Ticket information */
 .ticket-information {
     display: grid;
