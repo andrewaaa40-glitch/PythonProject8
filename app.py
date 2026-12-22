@@ -30,15 +30,16 @@ from onboarding_tasks import onboarding_tasks
 
 
 app = Flask(__name__)
-# Using for application logging
+
+
+# Application logging
 os.makedirs('logs', exist_ok=True) # Makes a log folder
-
 file_handler = RotatingFileHandler('logs/app.log', maxBytes=1000000, backupCount=10) # Saves logging to log file
-
 file_handler.setLevel(logging.WARNING) # Records warnings, errors and critical problems.
 file_handler.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(message)s'))
-app.logger.addHandler(file_handler) #Connects the file handler to your Flask application.
-app.logger.setLevel(logging.WARNING)
+app.logger.addHandler(file_handler) #Connects the file handler to Flask application.
+app.logger.setLevel(logging.WARNING) # Does not save logs that are less severe than a warning
+
 
 
 # Connecting to SQL DB
@@ -94,7 +95,8 @@ def home():
 def validate_password(password):
     return len(password) >= 8 # Minimum of 8 chars
 
-## Check if a username is already used by a registered user or new-starter
+
+# Check if a username is already used by a registered user or new-starter
 def is_username_available(username, exclude_ticket_id=None, exclude_user_id=None):
 
     # Check if the username exists in the registered users table
@@ -115,7 +117,21 @@ def is_username_available(username, exclude_ticket_id=None, exclude_user_id=None
     return user_query.first() is None and ticket_query.first() is None
 
 
-#  Create new engineer oh HR
+# Existing Engineer validation
+def check_agent_id(assigned_agent_id):
+    # Check that ID contains only digits
+    if not assigned_agent_id.isdigit():
+        return False
+
+    # Check whether the engineer exists in the User database
+    return db.session.get(User, int(assigned_agent_id)) is not None
+
+
+
+
+
+
+#  Create new engineer or HR
 @app.route('/register', methods=['POST', 'GET'])
 def register():
     if request.method == 'POST':
@@ -124,7 +140,6 @@ def register():
 
         ## Create and hash password if it meets password requirements
         password = request.form['password']
-
         if not validate_password(password):
             flash("Password must contain at least 8 characters", "failed")
             return redirect(url_for('register'))
@@ -133,7 +148,7 @@ def register():
 
         is_admin = False
 
-        if current_user.is_authenticated and current_user.is_admin:
+        if current_user.is_authenticated and current_user.is_admin: # Allow admins to assign Admin access level
             if request.form.get('access_level') == 'Admin':
                 is_admin = True
 
@@ -201,7 +216,7 @@ def new_starter_ticket():
 
         # Existing Engineer validation
         assigned_agent_id = request.form['assigned_agent_id']
-        if not db.session.get(User, int(assigned_agent_id)): # Returns an error message if registered user does not exist
+        if not check_agent_id(assigned_agent_id): # Returns False if agent does not exist
             app.logger.warning('User not found when creating new starter ticket')
             flash('Please select a valid engineer', 'failed')
             return redirect(url_for('new_starter_ticket'))
@@ -376,6 +391,8 @@ def update_ticket(ticket_id):
             chosen_ticket.overall_status = '0%'
 
         chosen_ticket.department = new_department
+
+        # check start date is not a past date
         chosen_ticket.start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d').date()
         if chosen_ticket.start_date < date.today():
             flash('Start date cannot be in the past', 'failed')
@@ -383,7 +400,16 @@ def update_ticket(ticket_id):
 
         chosen_ticket.office_location = request.form['office_location'].strip()
         chosen_ticket.manager_name = request.form['manager_name'].strip()
-        chosen_ticket.assigned_agent_id = request.form['assigned_agent_id'].strip()
+
+        #Check agent exists
+        assigned_agent_id = request.form['assigned_agent_id']
+
+        if not check_agent_id(assigned_agent_id):
+            app.logger.warning('Invalid engineer selected when updating ticket')
+            flash('Please select a valid engineer', 'failed')
+            return redirect(url_for('update_ticket', ticket_id=ticket_id))
+
+        chosen_ticket.assigned_agent_id = int(assigned_agent_id)
 
         try: # Error handling for unexpected database errors
             db.session.commit()
