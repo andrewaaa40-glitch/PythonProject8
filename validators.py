@@ -5,8 +5,7 @@ from onboarding_tasks import onboarding_tasks
 
 # Password validation
 def validate_password(password):
-    return len(password) >= 8 # Minimum of 8 chars
-
+    return len(password) >= 12 # Minimum of 12 characters
 
 # Available username validation
 def is_username_available(username, exclude_ticket_id=None, exclude_user_id=None):

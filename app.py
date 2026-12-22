@@ -103,7 +103,7 @@ def register():
         ## Create and hash password if it meets password requirements
         password = request.form['password']
         if not validate_password(password):
-            flash("Password must contain at least 8 characters", "failed")
+            flash("Password must contain at least 12 characters", "failed")
             return redirect(url_for('register'))
 
         password = generate_password_hash(password)
@@ -447,7 +447,7 @@ def update_users(user_id):
 
         # Validate password before updating user
         if password and not validate_password(password):
-            flash("Password must contain at least 8 characters", "failed")
+            flash("Password must contain at least 12 characters", "failed")
             return redirect(url_for('update_users', user_id=user_id))
 
         # Only admins can change access levels
