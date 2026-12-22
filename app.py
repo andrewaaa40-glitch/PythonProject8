@@ -27,6 +27,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 # Local application imports
 from models import db, User, NewStarterTicket, OnboardingTask
 from onboarding_tasks import onboarding_tasks
+from validators import (validate_password, is_username_available, check_agent_id, check_department)
 
 
 app = Flask(__name__)
@@ -49,7 +50,7 @@ app.secret_key = 'hofwefb834buerbfw04wehu23ndeubdewuibde'
 
 
 
-##Ensuring everyone logs in to use application and checks who is logged in
+##Ensuring everyone logs in to use application and checks who logged in
 login_manager = LoginManager()
 login_manager.login_view = 'login' #redirects users trying to access document without logging in
 login_manager.init_app(app)
@@ -90,45 +91,6 @@ def login():
 @login_required
 def home():
     return render_template('home.html')
-
-#Password validation
-def validate_password(password):
-    return len(password) >= 8 # Minimum of 8 chars
-
-
-# Check if a username is already used by a registered user or new-starter
-def is_username_available(username, exclude_ticket_id=None, exclude_user_id=None):
-
-    # Check if the username exists in the registered users table
-    user_query = User.query.filter_by(username=username)
-
-    # Exclude its own User ID to stop it flagging as a duplicate
-    if exclude_user_id is not None:
-        user_query = user_query.filter(User.id != exclude_user_id)
-
-    # Check if username exists in the new-starter tickets table
-    ticket_query = NewStarterTicket.query.filter_by(username=username)
-
-    # Exclude its own new-starter ticket ID to stop it flagging as a duplicate
-    if exclude_ticket_id is not None:
-        ticket_query = ticket_query.filter(NewStarterTicket.id != exclude_ticket_id)
-
-    # Return True if the username is available in both tables, otherwise False
-    return user_query.first() is None and ticket_query.first() is None
-
-
-# Existing Engineer validation
-def check_agent_id(assigned_agent_id):
-    # Check that ID contains only digits
-    if not assigned_agent_id.isdigit():
-        return False
-
-    # Check whether the engineer exists in the User database
-    return db.session.get(User, int(assigned_agent_id)) is not None
-
-
-
-
 
 
 #  Create new engineer or HR
@@ -203,7 +165,14 @@ def new_starter_ticket():
         starter_full_name = request.form['starter_full_name']
         username = request.form['username'].strip().casefold()
         job_title = request.form['job_title']
-        department = request.form['department']
+
+        # Check department exists
+        department = request.form['department'].strip()
+
+        if not check_department(department):
+            app.logger.warning('Invalid department selected when creating ticket: %s',department)
+            flash('Please select a valid department', 'failed')
+            return redirect(url_for('new_starter_ticket'))
 
         # Ensuring new-starters have a future-date
         start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d').date()
@@ -390,7 +359,13 @@ def update_ticket(ticket_id):
             # Reset progress
             chosen_ticket.overall_status = '0%'
 
-        chosen_ticket.department = new_department
+        # Validate department exists
+        department = request.form['department'].strip()
+
+        if not check_department(department):
+            app.logger.warning('Invalid department selected when creating ticket: %s',department)
+            flash('Please select a valid department', 'failed')
+            return redirect(url_for('update_ticket', ticket_id=ticket_id))
 
         # check start date is not a past date
         chosen_ticket.start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d').date()
