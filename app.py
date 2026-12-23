@@ -539,21 +539,16 @@ def delete_registered_user(user_id):
         flash("Unable to delete user", "failed")
         return redirect(url_for('registered_users'))
 
-
-##Logout
+# Logout user
 @app.route('/logout')
 @login_required
 def logout():
-    logout_user()
-    session.clear()
+    logout_user() # User is no longer authenticated
+    session.clear() # Clears session data
     flash('You have been logged out', 'info')
-    response = redirect(url_for('login'))
-    response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0' # using to disable back button
-    response.headers['Pragma'] = 'no-cache'
-    response.headers['Expires'] = '0'
-    return response
+    return redirect(url_for('login'))
 
-# Display for any other error that cause the application to fail
+# Display for any other error that causes the application to fail
 @app.errorhandler(500)
 def internal_error(error):
     db.session.rollback()
