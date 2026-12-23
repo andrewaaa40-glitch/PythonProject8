@@ -343,8 +343,14 @@ def update_ticket(ticket_id):
         chosen_ticket.username = new_username
         chosen_ticket.job_title = request.form['job_title'].strip()
 
-        #Updating onboarding tasks if department changes
+        # Update onboarding tasks if department changes
         new_department = request.form['department'].strip()
+
+        # Check new department exists
+        if not check_department(new_department):
+            app.logger.warning('Invalid department selected when creating ticket: %s',new_department)
+            flash('Please select a valid department', 'failed')
+            return redirect(url_for('update_ticket', ticket_id=ticket_id))
 
         if chosen_ticket.department != new_department:
 
@@ -359,15 +365,10 @@ def update_ticket(ticket_id):
             # Reset progress
             chosen_ticket.overall_status = '0%'
 
-        # Validate department exists
-        department = request.form['department'].strip()
+        chosen_ticket.department = new_department
 
-        if not check_department(department):
-            app.logger.warning('Invalid department selected when creating ticket: %s',department)
-            flash('Please select a valid department', 'failed')
-            return redirect(url_for('update_ticket', ticket_id=ticket_id))
 
-        # check start date is not a past date
+        # Check start date is not a past date
         chosen_ticket.start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d').date()
         if chosen_ticket.start_date < date.today():
             flash('Start date cannot be in the past', 'failed')
