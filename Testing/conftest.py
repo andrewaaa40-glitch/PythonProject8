@@ -1,10 +1,12 @@
+# Test environment configuration
+
 import os
 import pytest
 
 # Sets a temp SQLite database before importing app.py
 os.environ["TEST_DATABASE_URI"] = "sqlite://"
 
-os.environ["SECRET_KEY"] = "pytest-only-secret-key-not-for-production"
+os.environ["SECRET_KEY"] = "TestEnvironmentKey123"
 
 from app import app, db
 

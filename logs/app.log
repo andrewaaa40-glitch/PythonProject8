@@ -162,3 +162,4 @@ sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed
 [SQL: UPDATE user SET username=? WHERE user.id = ?]
 [parameters: ('andrewa', 6)]
 (Background on this error at: https://sqlalche.me/e/21/gkpj)
+2026-12-23 17:14:17,739 - WARNING - Failed login attempt
