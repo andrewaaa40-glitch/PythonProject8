@@ -46,8 +46,13 @@ app.logger.setLevel(logging.WARNING) # Does not save logs that are less severe t
 # Connecting to SQL DB
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('TEST_DATABASE_URI','sqlite:///database.db')
 db.init_app(app)
-app.secret_key = 'hofwefb834buerbfw04wehu23ndeubdewuibde'
 
+# Secret Key
+app.secret_key = os.environ.get('SECRET_KEY') # Gets the secret key from an environment variable
+
+if not app.secret_key:
+    raise RuntimeError('SECRET_KEY environment variable is not set')
+    # Stops application from running if it doesn't see the secret key
 
 
 ##Ensuring everyone logs in to use application and checks who logged in
