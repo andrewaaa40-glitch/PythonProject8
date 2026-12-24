@@ -52,7 +52,7 @@ app.secret_key = os.environ.get('SECRET_KEY') # Gets the secret key from an envi
 
 if not app.secret_key:
     raise RuntimeError('SECRET_KEY environment variable is not set')
-    # Stops application from running if it doesn't see the secret key
+    # Stops application from running if it doesn't have access to the secret key
 
 
 ##Ensuring everyone logs in to use application and checks who logged in
@@ -66,12 +66,12 @@ def load_user(user_id):
 
 
 
-## Retrieving onboarding tasks
+# Retrieving onboarding tasks
 def get_onboarding_tasks(department):
     return onboarding_tasks.get(department, [])
 
 
-##Login to app
+# Login to app
 @app.route('/login', methods=['POST', 'GET'])
 def login():
     if request.method == 'POST':
@@ -105,7 +105,7 @@ def register():
         full_name = request.form['full_name']
         username = request.form['username'].strip().casefold()
 
-        ## Create and hash password if it meets password requirements
+        ## Create and hash password if it is valid
         password = request.form['password']
         if not validate_password(password):
             flash("Password must contain at least 12 characters", "failed")
@@ -152,16 +152,125 @@ def register():
     return render_template('register.html')
 
 
-##Viewing user database(Stores HR and IT engineers)
+
+# Update user
+@app.route('/registered_users/<int:user_id>', methods=['GET', 'POST'])
+@login_required
+def update_users(user_id):
+
+    chosen_user = User.query.get_or_404(user_id)
+
+    # Only admins or the account owner can update the account
+    if not current_user.is_admin and current_user.id != chosen_user.id:
+        app.logger.warning(
+            "Unauthorized update attempt for user ID %s", user_id
+        )
+        flash("You are not authorised to update this user", "failed")
+        return redirect(url_for('registered_users'))
+
+    if request.method == 'POST':
+
+        # Get submitted details to update database
+        full_name = request.form['full_name'].strip().title()
+        new_username = request.form['username'].strip().casefold()
+        password = request.form.get('password', '')
+
+        # Validate password before updating user
+        if password and not validate_password(password):
+            flash("Password must contain at least 12 characters", "failed")
+            return redirect(url_for('update_users', user_id=user_id))
+
+        # Only admins can change access levels
+        if current_user.is_admin:
+            requested_admin = request.form.get('access_level') == 'Admin'
+        else:
+            requested_admin = chosen_user.is_admin
+
+        try:
+            # Check username does not already exist in User or NewStarterTicket tables
+            if not is_username_available(new_username, exclude_user_id=user_id):
+                app.logger.warning("User ID %s: Username update failed as username already exists",user_id)
+                flash("Username already exists. Please choose another.", "warning")
+                return redirect(url_for('update_users', user_id=user_id))
+
+            # Update user details
+            chosen_user.full_name = full_name
+            chosen_user.username = new_username
+
+            # Update password only if provided
+            if password:
+                chosen_user.password = generate_password_hash(password)
+
+            # Allow only admins to update access level
+            if current_user.is_admin:
+                chosen_user.is_admin = requested_admin
+
+            db.session.commit()
+
+            flash("User updated successfully", "success")
+            return redirect(url_for('registered_users'))
+
+        except SQLAlchemyError: # Catch SQL errors
+            db.session.rollback() # Rollback all changes
+            app.logger.exception("Failed to update user ID %s", user_id) # Log error
+            flash("Unable to update user", "failed")
+            return redirect(url_for('update_users', user_id=user_id))
+
+    return render_template('UpdateUser.html', user=chosen_user)
+
+
+#Delete registered users
+@app.route('/delete_user/<int:user_id>', methods=['POST'])
+@login_required
+def delete_registered_user(user_id):
+
+    # Only admins can delete users
+    if not current_user.is_admin:
+        app.logger.warning('Unauthorised user deletion attempt: User ID %s, Attempt_del_user ID %s',
+                           current_user.id,
+                           user_id)  # Logs who attempted to delete a user and the account that was being deleted
+
+        flash('You are not authorised to delete this user', 'failed')
+        return redirect(url_for('registered_users'))
+
+    # Find the user being deleted
+    chosen_user = User.query.get_or_404(user_id)
+
+    # Checks all assigned tickets to user
+    assigned_tickets = NewStarterTicket.query.filter_by(assigned_agent_id=user_id).all()
+
+    # Stop deletion if tickets are assigned
+    if assigned_tickets:
+
+        ticket_ids = []
+        for ticket in assigned_tickets:
+            ticket_ids.append(str(ticket.id))  # Storing a list of ticket IDs assigned inside ticket_ids list
+
+        flash(f'{chosen_user.full_name} cannot be deleted because ticket ID/IDs: {','.join(ticket_ids)},'
+            f' are assigned to engineer. Please reassign their tickets first.','failed')
+        return redirect(url_for('registered_users'))
+
+    # Delete user if no tickets are assigned
+    db.session.delete(chosen_user)
+    try:
+        db.session.commit()
+        flash('User has been deleted successfully', 'success')
+        return redirect(url_for('registered_users'))
+    except SQLAlchemyError:
+        db.session.rollback()
+        app.logger.exception("Failed to delete user ID %s", user_id)
+        flash("Unable to delete user", "failed")
+        return redirect(url_for('registered_users'))
+
+
+# View User Table (Stores HR and IT engineers)
 @app.route('/registered_users')
 @login_required
 def registered_users():
     registered_users = User.query.all()
     return render_template('RegisteredUsers.html', registered_users=registered_users)
 
-
-
-## Create New-Starter ticket
+# Create New-Starter ticket
 @app.route('/NewStarterTicket', methods=['GET', 'POST'])
 @login_required
 def new_starter_ticket():
@@ -241,7 +350,7 @@ def new_starter_ticket():
     return render_template('NewStarterTicket.html', users=users)
 
 
-## Page to show all tickets
+# View all tickets
 @app.route('/tickets')
 @login_required
 def ticket_list():
@@ -249,7 +358,7 @@ def ticket_list():
     return render_template('TicketList.html', tickets=tickets)
 
 
-### showing inside tickets (ticket details)
+# Show inside tickets
 @app.route('/tickets/<int:ticket_id>', methods=['GET', 'POST'])
 @login_required
 def ticket(ticket_id):
@@ -428,122 +537,6 @@ def delete_ticket(ticket_id):
         flash('An error occurred while deleting ticket.','failed')
         return redirect(url_for('ticket_list'))
 
-
-## Update user
-@app.route('/registered_users/<int:user_id>', methods=['GET', 'POST'])
-@login_required
-def update_users(user_id):
-
-    chosen_user = User.query.get_or_404(user_id)
-
-    # Only admins or the account owner can update the account
-    if not current_user.is_admin and current_user.id != chosen_user.id:
-        app.logger.warning(
-            "Unauthorized update attempt for user ID %s", user_id
-        )
-        flash("You are not authorised to update this user", "failed")
-        return redirect(url_for('registered_users'))
-
-    if request.method == 'POST':
-
-        # Get submitted details to update database
-        full_name = request.form['full_name'].strip().title()
-        new_username = request.form['username'].strip().casefold()
-        password = request.form.get('password', '')
-
-        # Validate password before updating user
-        if password and not validate_password(password):
-            flash("Password must contain at least 12 characters", "failed")
-            return redirect(url_for('update_users', user_id=user_id))
-
-        # Only admins can change access levels
-        if current_user.is_admin:
-            requested_admin = request.form.get('access_level') == 'Admin'
-        else:
-            requested_admin = chosen_user.is_admin
-
-        try:
-            # Check username against other users and new-starter tickets
-            if not is_username_available(new_username, exclude_user_id=user_id):
-                app.logger.warning("User ID %s: Username update failed as username already exists",user_id)
-                flash("Username already exists. Please choose another.", "warning")
-                return redirect(url_for('update_users', user_id=user_id))
-
-            # Update user details
-            chosen_user.full_name = full_name
-            chosen_user.username = new_username
-
-            # Update password only if provided
-            if password:
-                chosen_user.password = generate_password_hash(password)
-
-            # Update access level only for admins
-            if current_user.is_admin:
-                chosen_user.is_admin = requested_admin
-
-            db.session.commit()
-
-            flash("User updated successfully", "success")
-            return redirect(url_for('registered_users'))
-
-        except SQLAlchemyError:
-            db.session.rollback()
-            app.logger.exception("Failed to update user ID %s", user_id)
-            flash("Unable to update user", "failed")
-            return redirect(url_for('update_users', user_id=user_id))
-
-    return render_template('UpdateUser.html', user=chosen_user)
-
-
-#Delete registered users
-@app.route('/delete_user/<int:user_id>', methods=['POST'])
-@login_required
-def delete_registered_user(user_id):
-
-    # Only admins can delete users
-    if not current_user.is_admin:
-        app.logger.warning('Unauthorised user deletion attempt: User ID %s, Attempt_del_user ID %s',
-                           current_user.id,
-                           user_id)  # Logs who attempted to delete a user and the account that was being deleted
-
-        flash('You are not authorised to delete this user', 'failed')
-        return redirect(url_for('registered_users'))
-
-    # Find the user being deleted
-    chosen_user = User.query.get_or_404(user_id)
-
-    # Checks all assigned tickets to user
-    assigned_tickets = NewStarterTicket.query.filter_by(
-        assigned_agent_id=user_id
-    ).all()
-
-
-    # Stop deletion if tickets are assigned
-    if assigned_tickets:
-
-        ticket_ids = []
-        for ticket in assigned_tickets:
-            ticket_ids.append(str(ticket.id))  ## Storing a list of ticket IDs assigned inside ticket_ids
-
-        flash(
-            f'{chosen_user.full_name} cannot be deleted because ticket ID/IDs: {','.join(ticket_ids)},'
-            f' are assigned to engineer. Please reassign their tickets first.',
-            'failed'
-        ) #.join is used to display the list as one string separated by commas
-        return redirect(url_for('registered_users'))
-
-
-    # Delete user if no tickets are assigned
-    db.session.delete(chosen_user)
-    try:
-        db.session.commit()
-        flash('User has been deleted successfully', 'success')
-        return redirect(url_for('registered_users'))
-    except SQLAlchemyError:
-        db.session.rollback()
-        app.logger.exception("Failed to delete user ID %s", user_id)
-        flash("Unable to delete user", "failed")
-        return redirect(url_for('registered_users'))
 
 # Logout user
 @app.route('/logout')
