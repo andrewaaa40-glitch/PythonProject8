@@ -163,3 +163,4 @@ sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed
 [parameters: ('andrewa', 6)]
 (Background on this error at: https://sqlalche.me/e/21/gkpj)
 2026-12-23 17:14:17,739 - WARNING - Failed login attempt
+2026-12-25 00:44:01,659 - WARNING - Unauthorized update attempt for user ID 1

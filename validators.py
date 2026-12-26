@@ -7,7 +7,18 @@ from onboarding_tasks import onboarding_tasks
 def validate_password(password):
     return len(password) >= 12 # Minimum of 12 characters
 
-# Available username validation
+
+# Full name only have letters and spaces
+def validate_full_name(full_name):
+    return all(char.isalpha() or char.isspace() for char in full_name) and bool(full_name.strip())
+
+
+# Username contains only letters
+def validate_username(username):
+    return username.isalpha()
+
+
+# Available username
 def is_username_available(username, exclude_ticket_id=None, exclude_user_id=None):
 
     # Check if the username exists in the registered users table

@@ -27,7 +27,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 # Local application imports
 from models import db, User, NewStarterTicket, OnboardingTask
 from onboarding_tasks import onboarding_tasks
-from validators import (validate_password, is_username_available, check_agent_id, check_department)
+from validators import (validate_password, is_username_available, check_agent_id, check_department,
+                        validate_full_name, validate_username)
 
 
 app = Flask(__name__)
@@ -102,8 +103,19 @@ def home():
 @app.route('/register', methods=['POST', 'GET'])
 def register():
     if request.method == 'POST':
-        full_name = request.form['full_name']
+
+        full_name = request.form['full_name'].strip().title()
+        if not validate_full_name(full_name):
+            app.logger.warning('Invalid full name %s', full_name)
+            flash('Full name should only contain letters, spaces, hyphens or apostrophes','failed')
+            return redirect(url_for('register'))
+
+
         username = request.form['username'].strip().casefold()
+        if not validate_username(username):
+            app.logger.warning('Invalid username %s', username)
+            flash('Username should only contain letters','failed')
+            return redirect(url_for('register'))
 
         ## Create and hash password if it is valid
         password = request.form['password']
@@ -171,11 +183,22 @@ def update_users(user_id):
     if request.method == 'POST':
 
         # Get submitted details to update database
+
         full_name = request.form['full_name'].strip().title()
+        if not validate_full_name(full_name): # Check full name does not have numbers
+            app.logger.warning('Invalid full name %s', user_id)
+            flash('Full name should only contain letters, spaces, hyphens or apostrophes','failed')
+            return redirect(url_for('update_users', user_id=user_id))
+
         new_username = request.form['username'].strip().casefold()
-        password = request.form.get('password', '')
+        if not validate_username(new_username): # Check username does not have numbers
+            app.logger.warning('Invalid username %s', user_id)
+            flash('Username should only contain letters','failed')
+            return redirect(url_for('update_users', user_id=user_id))
+
 
         # Validate password before updating user
+        password = request.form.get('password', '')
         if password and not validate_password(password):
             flash("Password must contain at least 12 characters", "failed")
             return redirect(url_for('update_users', user_id=user_id))
@@ -197,7 +220,7 @@ def update_users(user_id):
             chosen_user.full_name = full_name
             chosen_user.username = new_username
 
-            # Update password only if provided
+            # Update password
             if password:
                 chosen_user.password = generate_password_hash(password)
 
@@ -276,8 +299,23 @@ def registered_users():
 def new_starter_ticket():
     users = User.query.all()
     if request.method == 'POST':
+
         starter_full_name = request.form['starter_full_name']
+        if not validate_full_name(starter_full_name):
+            app.logger.warning('Invalid starter full name %s', starter_full_name)
+            flash('Starter full name should only contain letters, spaces, hyphens or apostrophes',
+                  'failed')
+            return redirect(url_for('new_starter_ticket'))
+
+
         username = request.form['username'].strip().casefold()
+        if not validate_username(username):
+            app.logger.warning('Invalid username %s', username)
+            flash('Username should only contain letters')
+            return redirect(url_for('new_starter_ticket'))
+
+
+
         job_title = request.form['job_title']
 
         # Check department exists
@@ -445,16 +483,33 @@ def update_ticket(ticket_id):
     users = User.query.all()
     if request.method == 'POST':
 
-        # Available username check
+        # Username in correct format and is available check
         new_username = request.form['username'].strip().casefold()
+
+        if not validate_username(new_username):
+            app.logger.warning('Could not update username as an invalid username was entered %s', ticket_id)
+            flash('Username should contain only letters', 'failed')
+            return redirect(url_for('update_ticket', ticket_id=ticket_id))
+
         if not is_username_available(new_username, exclude_ticket_id=ticket_id):
             app.logger.warning('Ticket ID %s: Username update failed as username already exists',ticket_id)
             flash('Username already exists. Please choose another username.', 'warning')
             return redirect(url_for('update_ticket', ticket_id=ticket_id))
 
-
-        chosen_ticket.starter_full_name = request.form['starter_full_name'].title().strip()
         chosen_ticket.username = new_username
+
+
+        # Validate new-starter full name
+        starter_full_name = request.form['starter_full_name'].strip()
+
+        if not validate_full_name(starter_full_name):
+            app.logger.warning('Invalid full name entered when updating ticket ID %s',ticket_id)
+            flash('Full name contains invalid characters', 'failed')
+            return redirect(url_for('update_ticket', ticket_id=ticket_id))
+
+        chosen_ticket.starter_full_name = starter_full_name
+
+
         chosen_ticket.job_title = request.form['job_title'].strip()
 
         # Update onboarding tasks if department changes
@@ -485,6 +540,7 @@ def update_ticket(ticket_id):
         # Check start date is not a past date
         chosen_ticket.start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d').date()
         if chosen_ticket.start_date < date.today():
+            app.logger.warning('Ticket ID %s: Start date is before today',ticket_id)
             flash('Start date cannot be in the past', 'failed')
             return redirect(url_for('update_ticket', ticket_id=ticket_id))
 

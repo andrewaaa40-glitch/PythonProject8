@@ -1,153 +1,83 @@
 NEW-STARTER IT ONBOARDING TRACKER
-README - Installation and Running Instructions
+================================
 
-1. APPLICATION OVERVIEW
-The New-Starter IT Onboarding Tracker is a Flask web application developed to support the management of IT onboarding for new starters.
-It allows authorised users to manage new-starter tickets, assign agents, track onboarding tasks and monitor progress.
+1. ABOUT THE APPLICATION
+The New-Starter IT Onboarding Tracker is a Python Flask web application for recording and monitoring IT onboarding requests. Users can create and assign new-starter tickets to IT engineers, work through department-specific checklists, save engineer notes and monitor completion progress. Administrators can also delete tickets and manage user access.
 
-2. TECHNOLOGIES USED
-    - Python
-    - Flask and Jinja2
-    - Flask-SQLAlchemy and SQLite
-    - Flask-Login
-    - HTML, CSS and Bootstrap
-    - pytest (for automated testing)
+2. LIVE APPLICATION AND SOURCE CODE
+Hosted application (Render):
+https://pythonproject8-ohh0.onrender.com/
 
-3. PREREQUISITES
-    - Python 3 installed on the computer
-    - Access to a terminal or command prompt
-    - The complete application project folder
+GitHub repository:
+https://github.com/andrewaaa40-glitch/PythonProject8
 
-4. INSTALLATION
-    A. Extract the submitted project ZIP file.
-    B. Open a terminal or command prompt in the project folder containing app.py.
-    C. Create a virtual environment:
-       Windows: py -m venv .venv
-       macOS/Linux: python3 -m venv .venv
-    D. Activate the virtual environment:
-       Windows (Command Prompt): .venv\Scripts\activate.bat
-       Windows (PowerShell): .venv\Scripts\Activate.ps1
-       macOS/Linux: source .venv/bin/activate
-    E. Install the project's dependencies:
-       pip install -r requirements.txt
-       If requirements.txt has not been supplied, create it from the working development environment before submission using:
-        pip freeze > requirements.txt
+Paste this URL - https://pythonproject8-ohh0.onrender.com/ on web a browser and log in using the demonstration account details shown below:
 
-5. DATABASE SETUP
-The New-Starter IT Onboarding Tracker uses SQLite as its database, managed through Flask-SQLAlchemy.
+Standard account
+•	Username: AndrewA
+•	Password: Password123
 
-The application contains three database tables:
-
-    1. User
-       Stores registered IT Engineer and HR accounts,
-       including usernames, hashed passwords and
-       administrator permissions.
-
-    2. NewStarterTicket
-       Stores new-starter information, including names,
-       departments, job titles, start dates, assigned
-       agents, ticket statuses and engineer notes.
-
-    3. OnboardingTask
-       Stores onboarding tasks associated with each
-       new-starter ticket, including task names and
-       completion statuses.
-
-DATABASE INITIALISATION
-
-The database tables are automatically created when
-the application starts using the following code
-in app.py:
-
-    with app.app_context():
-        db.create_all()
-
-No separate SQL scripts are required to create
-the database tables.
-
-DATABASE RELATIONSHIPS
-
-Each new-starter ticket can contain multiple
-onboarding tasks.
-
-Each onboarding task is linked to a new-starter
-ticket using the ticket_id as the foreign key.
-
-Each ticket is also linked to an assigned user
-using the assigned_agent_id as the foreign key.
-
-Deleting a ticket also deletes its associated
-onboarding tasks through a cascade script relationship.
-
-TEST DATABASE
-
-Automated tests use a separate temporary SQLite
-database to prevent changes to the main application
-database.
-
-The test database is configured in conftest.py
-using:
-
-    os.environ["TEST_DATABASE_URI"] = "sqlite://"
-
-Before each test, the required database tables
-are created using:
-
-    db.create_all()
-
-After each test, the test database tables are
-removed using:
-
-    db.drop_all()
+Admin account
+•	Username: TomD
+•	Password: admin
 
 
-6. RUNNING THE APPLICATION
-From the project folder, with the virtual environment active, run:
+3. TECHNOLOGIES AND DEPENDENCIES
+- Python and Flask: web application and routes
+- Flask-Login: authentication and sessions
+- Flask-SQLAlchemy / SQLAlchemy: database models and access
+- SQLite: application database
+- Jinja2, HTML, CSS and Bootstrap: user interface
+- Werkzeug: password hashing
+- pytest: automated testing
+- Gunicorn: production web server on Render
+
+The complete Python package list is in requirements.txt.
+
+4. PROJECT FILES
+- app.py: Flask routes, application setup and main logic
+- models.py: user, new-starter ticket and onboarding-task database models
+- onboarding_tasks.py: department-specific onboarding checklists
+- validators.py: password, username, department and engineer validation
+- templates/: HTML pages
+- static/: CSS
+- requirements.txt: Python dependencies
+- app.log - logs
+- Testing/: automated tests
+
+5. RUNNING THE APPLICATION LOCALLY
+Requirements: Python 3 and pip.
+
+1. Download or clone the repository and open a terminal in the project folder.
+2. Create and activate a virtual environment:
+   Windows: py -m venv .venv
+            .venv\Scripts\activate
+   macOS/Linux: python3 -m venv .venv
+                source .venv/bin/activate
+3. Install dependencies:
+   pip install -r requirements.txt
+4. Set a unique SECRET_KEY environment variable before starting the app:
+   Windows PowerShell: $env:SECRET_KEY = "replace-with-a-long-random-secret"
+   macOS/Linux: export SECRET_KEY="replace-with-a-long-random-secret"
+5. Start the application:
    python app.py
-If your environment uses the Python launcher, use:
-   py app.py
+6. Open http://127.0.0.1:5000 in your browser.
 
-If app.py is not configured to start the Flask development server directly, use:
-   flask --app app run
+The application uses a local SQLite database (sqlite:///database.db by default) and creates its tables on startup.
 
-Open the local address printed in the terminal (commonly http://127.0.0.1:5000/) in a web browser.
+6. KEY FEATURES
+- Register and sign in to user accounts.
+- Create, view and edit new-starter tickets and assign an IT engineer.
+- Automatically generate checklists based on the selected department.
+- Tick off tasks and save onboarding progress as a percentage.
+- Add or update engineer notes.
+- Administrators can delete tickets and manage users; standard users have restricted permissions.
+- Log out when finished.
 
-7. USING THE APPLICATION
-    - Log in with an authorised account.
-    - Create and manage new-starter tickets according to your account permissions.
-    - Assign eligible non-admin users to tickets, where supported.
-    - Update onboarding tasks and review progress indicators.
-    - Administrator-only functions are restricted by the application's access controls.
+7. TESTING
+Run automated tests from the Testing folder with pytest
 
-ACCOUNT SETUP
-Users can access the application using the test accounts
-provided in Table 5 (Sample Data for Testing) of the
-accompanying assignment report.
-
-Alternatively, users can create a new account by
-selecting the Register option on the login page.
-
-During registration, users must provide their full name,
-username, password and access level.
-
-Once registered, users can log in using their
-chosen credentials.
-
-The application supports standard and administrator
-accounts, with access to functionality determined
-by the assigned permissions.
-
-
-8. TESTING
-If the automated test suite and pytest are included, run the tests from the project folder using:
-   python -m pytest
-Tests should use the isolated test database configured by the test fixtures, not the live application database.
-
-9. TROUBLESHOOTING
-- ModuleNotFoundError: Check that the virtual environment is active and dependencies are installed.
-- Database errors: Check the configured SQLite path and whether the required tables exist.
-- Port already in use: Stop the other local Flask process or run the application on another port.
-- Login problems: Confirm that a suitable test account exists and that the correct credentials are being used.
-
-
-
+8. DEPLOYMENT NOTES
+The application is hosted on Render. The SECRET_KEY must be configured as an environment variable in the hosting environment. As this project uses a free Render account, database changes on a hosted instance may be lost after 15
+minutes of inactivity.
+However, this does not happen if the application is ran locally.
