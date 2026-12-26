@@ -15,7 +15,8 @@ Update User
             <p>Edit the account details for {{ user.full_name }}.</p>
         </div>
 
-        <form method="POST">
+        <form method="POST"
+        onsubmit="return confirm('Are you sure you want to save these changes?');">
 
             <div class="form-group">
                 <label for="full_name">Full Name</label>

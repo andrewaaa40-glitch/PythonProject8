@@ -12,7 +12,8 @@ Create New Starter Ticket
 
     <form method="POST"
           action="{{ url_for('new_starter_ticket') }}"
-          class="ticket-form">
+          class="ticket-form"
+          onsubmit="return confirm('Are you sure you want to save these changes?');">
 
         <div class="form-group">
             <label for="starter_full_name">Starter Full Name:</label>
