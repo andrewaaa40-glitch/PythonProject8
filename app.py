@@ -164,7 +164,6 @@ def register():
     return render_template('register.html')
 
 
-
 # Update user
 @app.route('/registered_users/<int:user_id>', methods=['GET', 'POST'])
 @login_required
@@ -210,11 +209,12 @@ def update_users(user_id):
             requested_admin = chosen_user.is_admin
 
         try:
+            if new_username != chosen_user.username: # checks username availability only if username is being updated
             # Check username does not already exist in User or NewStarterTicket tables
-            if not is_username_available(new_username, exclude_user_id=user_id):
-                app.logger.warning("User ID %s: Username update failed as username already exists",user_id)
-                flash("Username already exists. Please choose another.", "warning")
-                return redirect(url_for('update_users', user_id=user_id))
+                if not is_username_available(new_username, exclude_user_id=user_id):
+                    app.logger.warning("User ID %s: Username update failed as username already exists",user_id)
+                    flash("Username already exists. Please choose another.", "warning")
+                    return redirect(url_for('update_users', user_id=user_id))
 
             # Update user details
             chosen_user.full_name = full_name
@@ -292,6 +292,7 @@ def delete_registered_user(user_id):
 def registered_users():
     registered_users = User.query.all()
     return render_template('RegisteredUsers.html', registered_users=registered_users)
+
 
 # Create New-Starter ticket
 @app.route('/NewStarterTicket', methods=['GET', 'POST'])
@@ -616,4 +617,3 @@ with app.app_context():
 
 if __name__ == '__main__':
     app.run()
-

@@ -15,11 +15,11 @@ Paste this URL - https://pythonproject8-ohh0.onrender.com/ on web a browser and 
 
 Standard account
 •	Username: AndrewA
-•	Password: Password123
+•	Password: Passwords123
 
 Admin account
 •	Username: TomD
-•	Password: admin
+•	Password: Administrator1
 
 
 3. TECHNOLOGIES AND DEPENDENCIES

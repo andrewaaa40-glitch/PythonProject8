@@ -2,7 +2,6 @@ from models import db, User, NewStarterTicket
 from onboarding_tasks import onboarding_tasks
 
 
-
 # Password validation
 def validate_password(password):
     return len(password) >= 12 # Minimum of 12 characters
