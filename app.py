@@ -107,7 +107,7 @@ def register():
         full_name = request.form['full_name'].strip().title()
         if not validate_full_name(full_name):
             app.logger.warning('Invalid full name %s', full_name)
-            flash('Full name should only contain letters, spaces, hyphens or apostrophes','failed')
+            flash('Full name should only contain letters and a space','failed')
             return redirect(url_for('register'))
 
 
@@ -186,7 +186,7 @@ def update_users(user_id):
         full_name = request.form['full_name'].strip().title()
         if not validate_full_name(full_name): # Check full name does not have numbers
             app.logger.warning('Invalid full name %s', user_id)
-            flash('Full name should only contain letters, spaces, hyphens or apostrophes','failed')
+            flash('Full name should only contain letters and a space','failed')
             return redirect(url_for('update_users', user_id=user_id))
 
         new_username = request.form['username'].strip().casefold()
@@ -474,6 +474,7 @@ def update_onboarding_tasks(ticket_id):
         app.logger.exception('Database error when updating ticket onboarding tasks%s'
                              , ticket_id)
         flash('There was an error when updating ticket onboarding tasks. Please try again', 'failed')
+        return redirect(url_for('ticket', ticket_id=ticket_id))
 
 
 ## Updating ticket

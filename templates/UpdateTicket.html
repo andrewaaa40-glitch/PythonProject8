@@ -103,17 +103,19 @@ Update Ticket #{{ ticket.id }}
         <div class="form-group">
             <label for="assigned_agent_id">Assigned Agent:</label>
 
-            <select id="assigned_agent_id"
+             <select id="assigned_agent_id"
                     name="assigned_agent_id"
                     required>
 
                 <option value="">Select User</option>
 
                 {% for user in users %}
-                <option value="{{ user.id }}"
-                    {% if ticket.assigned_agent_id == user.id %}selected{% endif %}>
-                    {{ user.full_name }}
-                </option>
+                    {% if not user.is_admin %}
+                        <option value="{{ user.id }}"
+                            {% if ticket.assigned_agent_id == user.id %}selected{% endif %}>
+                            {{ user.full_name }}
+                        </option>
+                    {% endif %}
                 {% endfor %}
 
             </select>
