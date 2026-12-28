@@ -2,7 +2,10 @@ NEW-STARTER IT ONBOARDING TRACKER
 ================================
 
 1. ABOUT THE APPLICATION
-The New-Starter IT Onboarding Tracker is a Python Flask web application for recording and monitoring IT onboarding requests. Users can create and assign new-starter tickets to IT engineers, work through department-specific checklists, save engineer notes and monitor completion progress. Administrators can also delete tickets and manage user access.
+The New-Starter IT Onboarding Tracker is a Python Flask web application for recording and monitoring IT onboarding requests.
+Users can create and assign new-starter tickets to IT engineers, work through department-specific checklists,
+ save engineer notes and monitor completion progress. Administrators can also delete tickets and manage user access.
+ For security, the first admin is created by the seed script, then admins create further admins
 
 2. LIVE APPLICATION AND SOURCE CODE
 Hosted application (Render):
@@ -13,7 +16,7 @@ https://github.com/andrewaaa40-glitch/PythonProject8
 
 Paste this URL - https://pythonproject8-ohh0.onrender.com/ on web a browser and log in using the demonstration account details shown below:
 
-Standard account
+Regular account
 •	Username: AndrewA
 •	Password: Passwords123
 
