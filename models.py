@@ -6,8 +6,8 @@ db = SQLAlchemy()
 #### for IT engineer and HR table
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    full_name = db.Column(db.String(64))
-    username = db.Column(db.String(20), unique=True) #unique ensures 2 users can't have the same username
+    full_name = db.Column(db.String(64), nullable=False)
+    username = db.Column(db.String(20), nullable=False, unique=True) #unique ensures 2 users can't have the same username
     password = db.Column(db.String(255), nullable=False)
     is_admin = db.Column(db.Boolean, nullable=False, default=False)
 
