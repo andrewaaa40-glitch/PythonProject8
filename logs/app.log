@@ -168,3 +168,4 @@ sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) UNIQUE constraint failed
 2026-12-26 14:54:54,339 - WARNING - User ID 4: Username update failed as username already exists
 2026-12-26 15:08:34,913 - WARNING - Failed login attempt
 2026-12-26 19:36:46,846 - WARNING - Ticket ID 9: Username update failed as username already exists
+2026-12-29 10:32:29,256 - WARNING - Failed login attempt
