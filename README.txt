@@ -50,7 +50,7 @@ The complete Python package list is in requirements.txt.
 - Testing/: automated tests
 
 5. RUNNING THE APPLICATION LOCALLY
-Requirements: Python 3 and pip.
+Requirements: Python 3.12 or later and pip.
 
 1. Download or clone the repository and open a terminal in the project folder.
 2. Create and activate a virtual environment:
@@ -79,7 +79,7 @@ The application uses a local SQLite database (sqlite:///database.db by default) 
 - Log out when finished.
 
 7. TESTING
-Run automated tests from the Testing folder with pytest
+Run automated tests from the Testing folder with pytest or use python -m pytest
 
 8. DEPLOYMENT NOTES
 The application is hosted on Render. The SECRET_KEY must be configured as an environment variable in the hosting environment. As this project uses a free Render account, database changes on a hosted instance may be lost after 15
