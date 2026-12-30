@@ -304,18 +304,15 @@ def new_starter_ticket():
         starter_full_name = request.form['starter_full_name']
         if not validate_full_name(starter_full_name):
             app.logger.warning('Invalid starter full name %s', starter_full_name)
-            flash('Starter full name should only contain letters, spaces, hyphens or apostrophes',
+            flash('Starter full name should only contain letters and a space',
                   'failed')
             return redirect(url_for('new_starter_ticket'))
-
 
         username = request.form['username'].strip().casefold()
         if not validate_username(username):
             app.logger.warning('Invalid username %s', username)
             flash('Username should only contain letters')
             return redirect(url_for('new_starter_ticket'))
-
-
 
         job_title = request.form['job_title']
 
@@ -506,7 +503,7 @@ def update_ticket(ticket_id):
 
         if not validate_full_name(starter_full_name):
             app.logger.warning('Invalid full name entered when updating ticket ID %s',ticket_id)
-            flash('Full name contains invalid characters', 'failed')
+            flash('Starter full name should only contain letters and a space', 'failed')
             return redirect(url_for('update_ticket', ticket_id=ticket_id))
 
         chosen_ticket.starter_full_name = starter_full_name
